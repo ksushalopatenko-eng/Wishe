@@ -1,0 +1,2 @@
+WishMake — 15-page student front-end prototype
+Open index.html using VS Code Live Server, or run python3 -m http.server 8000 inside this folder and visit http://localhost:8000. No external libraries required. Authentication and contact are demonstrations. Shared URLs carry a snapshot only; reservations and budgets are local to the browser. Do not enter personal data. Clear the wishmake-v1 local storage key to reset sample data. Review and test with your team before submission. Record actual contributions only.
