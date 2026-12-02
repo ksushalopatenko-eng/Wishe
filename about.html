@@ -1,180 +1,111 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
- <head>
-  <meta charset="utf-8"/>
-  <meta content="width=device-width, initial-scale=1" name="viewport"/>
-  <title>
-   Giving, made more thoughtful. | WishMake
-  </title>
-  <link href="style.css" rel="stylesheet"/>
-  <script defer="" src="app.js">
-  </script>
- </head>
- <body data-page="about">
-  <a class="skip" href="#main">
-   Skip to content
-  </a>
-  <header>
-   <nav>
-    <a class="brand" href="index.html">
-     ✳ wish
-     <span>
-      make.
-     </span>
-    </a>
-    <button aria-expanded="false" aria-label="Toggle navigation" class="menu">
-     ☰
-    </button>
-    <div class="navlinks">
-     <a href="index.html">
-      Home
-     </a>
-     <a href="dashboard.html">
-      Dashboard
-     </a>
-     <a href="wishlists.html">
-      My lists
-     </a>
-     <a href="discover.html">
-      Gift planner
-     </a>
-     <a href="budget.html">
-      Budget
-     </a>
-     <a class="account" href="profile.html">
-      ◎ Profile
-     </a>
-    </div>
-   </nav>
-  </header>
-  <main id="main">
-   <div class="intro">
-    <span class="eyebrow">
-     WISHMAKE / GIVING, MADE MORE THOUGHTFUL.
-    </span>
-    <h1>
-     Giving, made more thoughtful.
-    </h1>
-    <p>
-     WishMake is a student-designed concept for a calmer gifting experience.
-    </p>
-   </div>
-   <div class="grid two">
-    <article class="card">
-     <h2>
-      For gift recipients
-     </h2>
-     <p>
-      Create occasion-based lists and describe what you would like to receive.
-     </p>
-    </article>
-    <article class="card">
-     <h2>
-      For gift givers
-     </h2>
-     <p>
-      Browse gift ideas, reserve a choice and plan a realistic budget.
-     </p>
-    </article>
-   </div>
-   <section class="panel">
-    <h2>
-     Designed for real life
-    </h2>
-    <p>
-     Our prototype demonstrates responsive interfaces and client-side interactions. It does not
-     process payments or provide live multi-user accounts.
-    </p>
-    <a class="button" href="dashboard.html">
-     Explore the dashboard
-    </a>
-   </section>
-   <p aria-live="polite" id="notice" role="status">
-   </p>
-  </main>
-  <footer class="site-footer">
-   <div class="footer-cta">
-    <div>
-     <h2>
-      Have an occasion coming up?
-     </h2>
-    </div>
-    <a class="button light" href="create.html">
-     Start a wishlist ↗
-    </a>
-   </div>
-   <div class="footer-columns">
-    <div class="footer-brand">
-     <a class="brand" href="index.html">
-      ✳ wish
-      <span>
-       make.
-      </span>
-     </a>
-     <p>
-      A simple way to organise gifts with the people you care about.
-     </p>
-    </div>
-    <div>
-     <h3>
-      Explore
-     </h3>
-     <a href="dashboard.html">
-      Dashboard
-     </a>
-     <a href="wishlists.html">
-      My wishlists
-     </a>
-     <a href="discover.html">
-      Gift planner
-     </a>
-     <a href="budget.html">
-      Budget planner
-     </a>
-     <a href="calendar.html">
-      Occasion calendar
-     </a>
-    </div>
-    <div>
-     <h3>
-      WishMake
-     </h3>
-     <a href="about.html">
-      Our story
-     </a>
-     <a href="contribution.html">
-      Behind the design
-     </a>
-     <a href="contact.html">
-      Contact us
-     </a>
-     <a href="guide.html">
-      Help centre
-     </a>
-    </div>
-    <div>
-     <h3>
-      Your space
-     </h3>
-     <a href="login.html">
-      Log in
-     </a>
-     <a href="signup.html">
-      Create an account
-     </a>
-     <a href="profile.html">
-      Preferences
-     </a>
-    </div>
-   </div>
-   <div class="footer-bottom">
-    <small>
-     © 2026 WishMake · Student prototype · Sample data
-    </small>
-    <button class="back-top" type="button">
-     Back to top ↑
-    </button>
-   </div>
-  </footer>
- </body>
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1" name="viewport" />
+    <title>About us.WishMake</title>
+    <link href="style.css" rel="stylesheet" />
+    <script src="app.js" defer></script>
+</head>
+
+<body data-page="about">
+    <a class="skip" href="#main">Skip to content</a>
+    <!-- Site header and navigation (same on every page) -->
+    <header>
+        <nav>
+            <a class="brand" href="index.html">WishMake</a>
+            <button aria-expanded="false" aria-label="Toggle navigation" class="menu" type="button">
+                ☰
+            </button>
+            <div class="navlinks">
+                <a href="index.html">Home</a>
+                <a href="dashboard.html">Dashboard</a>
+                <a href="wishlists.html">My wishlists</a>
+                <a href="planner.html">Gift planner</a>
+                <a href="budget.html">Budget</a>
+                <a class="account" href="profile.html">My profile</a>
+            </div>
+        </nav>
+    </header>
+    <!-- Main page content -->
+    <main id="main">
+        <!-- About us introduction -->
+        <div class="about-intro">
+            <span class="section-label">Our story</span>
+            <h1>Why we created WishMake</h1>
+            <p>
+                Create wishlists for different occasions, save your favourite gift
+                ideas and plan your purchases.
+            </p>
+        </div>
+        <!-- Who WishMake is designed for -->
+        <div class="about-grid">
+            <article class="about-card">
+                <h2>For gift recipients</h2>
+                <p>
+                    Create wishlists for different occasions, save your favourite gift
+                    ideas and share them with friends and family.
+                </p>
+                <a href="create.html">Create a wishlist</a>
+            </article>
+            <article class="about-card">
+                <h2>For gift givers</h2>
+                <p>
+                    Explore wishlists, reserve gifts and manage your spending while
+                    planning a thoughtful surprise.
+                </p>
+                <a href="planner.html">Explore gift ideas</a>
+            </article>
+        </div>
+        <!-- Responsive design and project information -->
+        <section class="about-design">
+            <h2>Designed for everyday use</h2>
+            <a class="button" href="dashboard.html">Go to the dashboard</a>
+        </section>
+        <!-- Meet our team -->
+        <section class="about-team">
+            <h2>The people behind WishMake</h2>
+            <p>WishMake was created by four Computing for Business students</p>
+            <a href="contribution.html">That's our team</a>
+        </section>
+        <p aria-live="polite" id="notice" role="status"></p>
+    </main>
+    <!-- Footer (same on every page) -->
+    <footer class="site-footer">
+        <div class="footer-columns">
+            <div class="footer-brand">
+                <a class="brand" href="index.html">WishMake</a>
+                <p>Making gift planning easier, together.</p>
+            </div>
+            <div>
+                <h3>Gift planning</h3>
+                <a href="wishlists.html">My wishlists</a>
+                <a href="create.html">Create a wishlist</a>
+                <a href="planner.html">Gift planner</a>
+                <a href="budget.html">Budget planner</a>
+                <a href="calendar.html">Occasion calendar</a>
+            </div>
+            <div>
+                <h3>About us</h3>
+                <a href="about.html">Our story</a>
+                <a href="contribution.html">Our team</a>
+                <a href="contact.html">Contact us</a>
+                <a href="guide.html">Help centre</a>
+            </div>
+            <div>
+                <h3>My account</h3>
+                <a href="dashboard.html">Dashboard</a>
+                <a href="login.html">Log in</a>
+                <a href="signup.html">Create an account</a>
+                <a href="profile.html">My profile</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <small>© 2026 WishMake. Designed and developed by DCU Computing for Business
+                students.</small>
+        </div>
+    </footer>
+</body>
+
 </html>
