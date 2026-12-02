@@ -1,204 +1,110 @@
 <!DOCTYPE html>
 <html lang="en">
- <head>
-  <meta charset="utf-8"/>
-  <meta content="width=device-width, initial-scale=1" name="viewport"/>
-  <title>
-   Help centre | WishMake
-  </title>
-  <link href="style.css" rel="stylesheet"/>
-  <script defer="" src="app.js">
-  </script>
- </head>
- <body data-page="guide">
-  <a class="skip" href="#main">
-   Skip to content
-  </a>
-  <header>
-   <nav>
-    <a class="brand" href="index.html">
-     ✳ wish
-     <span>
-      make.
-     </span>
-    </a>
-    <button aria-expanded="false" aria-label="Toggle navigation" class="menu">
-     ☰
-    </button>
-    <div class="navlinks">
-     <a href="index.html">
-      Home
-     </a>
-     <a href="dashboard.html">
-      Dashboard
-     </a>
-     <a href="wishlists.html">
-      My lists
-     </a>
-     <a href="discover.html">
-      Gift planner
-     </a>
-     <a href="budget.html">
-      Budget
-     </a>
-     <a class="account" href="profile.html">
-      ◎ Profile
-     </a>
-    </div>
-   </nav>
-  </header>
-  <main id="main">
-   <div class="intro">
-    <span class="eyebrow">
-     WISHMAKE / YOUR SPACE
-    </span>
-    <h1>
-     Help centre
-    </h1>
-    <p>
-     Everything you need to get started.
-    </p>
-   </div>
-   <section class="panel">
-    <h2>
-     Frequently asked questions
-    </h2>
-    <label>
-     Search help
-     <input id="faqsearch" placeholder="Try sharing or budget" type="search"/>
-    </label>
-    <div id="faqs">
-     <details>
-      <summary>
-       How do I create a wishlist?
-      </summary>
-      <p>
-       Open My lists and choose New wishlist. Add an occasion and your gift ideas.
-      </p>
-     </details>
-     <details>
-      <summary>
-       How does sharing work?
-      </summary>
-      <p>
-       Copy a snapshot link from a wishlist. A hosted copy of the site can open that snapshot on
-       another device. Changes are not synchronised.
-      </p>
-     </details>
-     <details>
-      <summary>
-       Can I release a reserved gift?
-      </summary>
-      <p>
-       Yes. Open Budget and select Release next to the gift.
-      </p>
-     </details>
-     <details>
-      <summary>
-       Is my budget updated automatically?
-      </summary>
-      <p>
-       Yes. Reserved gifts are counted in the total and remaining budget.
-      </p>
-     </details>
-     <details>
-      <summary>
-       Where is my data stored?
-      </summary>
-      <p>
-       In your browser. This prototype does not have a server or real authentication.
-      </p>
-     </details>
-    </div>
-    <p id="faqcount" role="status">
-    </p>
-   </section>
-   <p aria-live="polite" id="notice" role="status">
-   </p>
-  </main>
-  <footer class="site-footer">
-   <div class="footer-cta">
-    <div>
-     <h2>
-      Have an occasion coming up?
-     </h2>
-    </div>
-    <a class="button light" href="create.html">
-     Start a wishlist ↗
-    </a>
-   </div>
-   <div class="footer-columns">
-    <div class="footer-brand">
-     <a class="brand" href="index.html">
-      ✳ wish
-      <span>
-       make.
-      </span>
-     </a>
-     <p>
-      A simple way to organise gifts with the people you care about.
-     </p>
-    </div>
-    <div>
-     <h3>
-      Explore
-     </h3>
-     <a href="dashboard.html">
-      Dashboard
-     </a>
-     <a href="wishlists.html">
-      My wishlists
-     </a>
-     <a href="discover.html">
-      Gift planner
-     </a>
-     <a href="budget.html">
-      Budget planner
-     </a>
-     <a href="calendar.html">
-      Occasion calendar
-     </a>
-    </div>
-    <div>
-     <h3>
-      WishMake
-     </h3>
-     <a href="about.html">
-      Our story
-     </a>
-     <a href="contribution.html">
-      Behind the design
-     </a>
-     <a href="contact.html">
-      Contact us
-     </a>
-     <a href="guide.html">
-      Help centre
-     </a>
-    </div>
-    <div>
-     <h3>
-      Your space
-     </h3>
-     <a href="login.html">
-      Log in
-     </a>
-     <a href="signup.html">
-      Create an account
-     </a>
-     <a href="profile.html">
-      Preferences
-     </a>
-    </div>
-   </div>
-   <div class="footer-bottom">
-    <small>
-     © 2026 WishMake · Student prototype · Sample data
-    </small>
-    <button class="back-top" type="button">
-     Back to top ↑
-    </button>
-   </div>
-  </footer>
- </body>
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1" name="viewport" />
+    <title>Help centre.WishMake</title>
+    <link href="style.css" rel="stylesheet" />
+    <script src="app.js" defer></script>
+</head>
+
+<body data-page="guide">
+    <a class="skip" href="#main">Skip to content</a>
+    <!-- Site header and navigation (same on every page) -->
+    <header>
+        <nav>
+            <a class="brand" href="index.html">WishMake</a>
+            <button aria-expanded="false" aria-label="Toggle navigation" class="menu" type="button">☰</button>
+            <div class="navlinks">
+                <a href="index.html">Home</a>
+                <a href="dashboard.html">Dashboard</a>
+                <a href="wishlists.html">My wishlists</a>
+                <a href="planner.html">Gift planner</a>
+                <a href="budget.html">Budget</a>
+                <a class="account" href="profile.html">My profile</a>
+            </div>
+        </nav>
+    </header>
+    <!-- Main page content -->
+    <main id="main">
+        <!-- Help centre introduction -->
+        <div class="help-intro">
+            <span class="section-label">Support</span>
+            <h1>Help centre</h1>
+            <p>Find answers to common questions about using WishMake.</p>
+        </div>
+        <!-- Common questions -->
+        <section class="help-section">
+            <h2>Common questions</h2>
+            <label>
+                Search questions
+                <input id="help-search" type="search" placeholder="Search by keyword" />
+            </label>
+            <div id="help-questions">
+                <details>
+                    <summary>How do I create a wishlist?</summary>
+                    <p>Go to My wishlists, select Create a wishlist, choose an occasion and start adding your gift
+                        ideas.</p>
+                </details>
+                <details>
+                    <summary>Can I cancel a gift reservation?</summary>
+                    <p>Yes. Open the Budget page and select Release next to the reserved gift.</p>
+                </details>
+                <details>
+                    <summary>Is my budget updated automatically?</summary>
+                    <p>Yes. When you reserve a gift, its price is deducted from your remaining budget.</p>
+                </details>
+                <details>
+                    <summary>Where is my data stored?</summary>
+                    <p>Your data is stored locally in your browser. WishMake is a student prototype without a server or
+                        real authentication system.</p>
+                </details>
+            </div>
+            <p id="help-count" role="status"></p>
+        </section>
+        <!-- Additional support -->
+        <section class="help-contact">
+            <h2>Still need help?</h2>
+            <p>If you cannot find the answer to your question, get in touch with our team.</p>
+            <a class="button" href="contact.html">Contact us</a>
+        </section>
+        <p aria-live="polite" id="notice" role="status"></p>
+    </main>
+    <!-- Footer (same on every page) -->
+    <footer class="site-footer">
+        <div class="footer-columns">
+            <div class="footer-brand">
+                <a class="brand" href="index.html">WishMake</a>
+                <p>Making gift planning easier, together.</p>
+            </div>
+            <div>
+                <h3>Gift planning</h3>
+                <a href="wishlists.html">My wishlists</a>
+                <a href="create.html">Create a wishlist</a>
+                <a href="planner.html">Gift planner</a>
+                <a href="budget.html">Budget planner</a>
+                <a href="calendar.html">Occasion calendar</a>
+            </div>
+            <div>
+                <h3>About us</h3>
+                <a href="about.html">Our story</a>
+                <a href="contribution.html">Our team</a>
+                <a href="contact.html">Contact us</a>
+                <a href="guide.html">Help centre</a>
+            </div>
+            <div>
+                <h3>My account</h3>
+                <a href="dashboard.html">Dashboard</a>
+                <a href="login.html">Log in</a>
+                <a href="signup.html">Create an account</a>
+                <a href="profile.html">My profile</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <small>© 2026 WishMake. Designed and developed by DCU Computing for Business students.</small>
+        </div>
+    </footer>
+</body>
+
 </html>

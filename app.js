@@ -1,458 +1,888 @@
-// WishMake: sample data and browser-only state. No server or real authentication.
-const initial = {
+// Sample wishlists and gifts
+const sampleData = {
     lists: [
         {
-            id: 'holiday',
-            name: 'Christmas wishes',
-            occasion: 'Christmas',
-            description: 'Little things for a cosy season.',
+            id: "holiday",
+            name: "Christmas wishes",
+            occasion: "Christmas",
+            description: "My Christmas gift ideas.",
             gifts: [
                 {
-                    id: 'g1',
-                    name: 'Everyday headphones',
-                    description: 'Wireless headphones in a neutral colour.',
-                    price: 79,
-                    category: 'Tech',
-                    reserved: false
-                }, {
-                    id: 'g2',
-                    name: 'Ceramic coffee set',
-                    description: 'Two handmade mugs for slow mornings.',
-                    price: 32,
-                    category: 'Home',
-                    reserved: false
-                }, {
-                    id: 'g3',
-                    name: 'Weekend workshop',
-                    description: 'A pottery class for two.',
-                    price: 55,
-                    category: 'Experience',
-                    reserved: false
-                }
-            ]
-        }, {
-            id: 'birthday',
-            name: 'Birthday ideas',
-            occasion: 'Birthday',
-            description: 'A few favourites.',
+                    id: "g1",
+                    name: "Rituals Gift Card",
+                    description: "A gift card for my favourite body care products.",
+                    price: 50,
+                    category: "Style",
+                    reserved: false,
+                },
+                {
+                    id: "g2",
+                    name: "The North Face Hoodie",
+                    description: "A comfortable hoodie for everyday wear.",
+                    price: 85,
+                    category: "Style",
+                    reserved: false,
+                },
+            ],
+        },
+        {
+            id: "birthday",
+            name: "Birthday wishes",
+            occasion: "Birthday",
+            description: "Things I would love for my birthday.",
             gifts: [
                 {
-                    id: 'g4',
-                    name: 'Canvas tote',
-                    description: 'A simple everyday bag.',
-                    price: 24,
-                    category: 'Style',
-                    reserved: false
-                }, {
-                    id: 'g5',
-                    name: 'Reading lamp',
-                    description: 'Warm light for evening reading.',
-                    price: 45,
-                    category: 'Home',
-                    reserved: false
-                }
-            ]
-        }
+                    id: "g3",
+                    name: "Concert Tickets",
+                    description: "Tickets to see my favourite artist live.",
+                    price: 75,
+                    category: "Experience",
+                    reserved: false,
+                },
+                {
+                    id: "g4",
+                    name: "Dior Lipstick",
+                    description: "Rouge Dior lipstick in a classic shade.",
+                    price: 48,
+                    category: "Style",
+                    reserved: false,
+                },
+            ],
+        },
     ],
     limit: 150,
-    name: 'Guest',
-    theme: 'blue'
+    name: "Guest",
 };
+const STORAGE_KEY = "wishmake-v2";
+
+// Load previously saved information
 let state;
+
 try {
-    state = JSON.parse(localStorage.getItem('wishmake-v1')) || initial;
+    state = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (!state) {
+        state = sampleData;
+    }
+} catch (error) {
+    state = sampleData;
 }
-catch (e) {
-    state = initial;
-}
-const $ = s => document.querySelector(s), money = n => new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR' }).format(n), id = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-// Escape user-entered strings before inserting them into HTML.
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-function save() {
+
+// Save information in the browser
+function saveState() {
     try {
-        localStorage.setItem('wishmake-v1', JSON.stringify(state));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (error) {
+        showNotice("Browser storage is unavailable.");
     }
-    catch (e) {
-        notify('Browser storage is unavailable; changes last only on this page.');
+}
+
+// 2. Common functions
+
+// Select an HTML element
+function select(selector) {
+    return document.querySelector(selector);
+}
+
+// Display prices in euros
+function formatMoney(amount) {
+    return "€" + Number(amount).toFixed(2);
+}
+
+// Generate a unique ID
+function makeId() {
+    return String(Date.now()) + "-" + Math.random().toString(36).slice(2, 7);
+}
+
+// Display user input safely
+function escapeHtml(text) {
+    const element = document.createElement("span");
+    element.textContent = text == null ? "" : String(text);
+
+    return element.innerHTML.replaceAll('"', "&quot;").replaceAll("'", "&#39;");
+}
+
+// Display feedback messages
+function showNotice(message) {
+    const notice = select("#notice");
+
+    if (notice) {
+        notice.textContent = message;
     }
 }
-function notify(s) {
-    $('#notice').textContent = s;
+
+// Collect gifts from all wishlists
+function getAllGifts() {
+    let gifts = [];
+
+    for (const list of state.lists) {
+        gifts = gifts.concat(list.gifts);
+    }
+
+    return gifts;
 }
-function all() {
-    return state.lists.flatMap(l => l.gifts);
+
+// Create a statistics card
+function statCard(label, value) {
+    return `
+        <article class="card">
+            <p>${label}</p>
+            <div class="stat">${value}</div>
+        </article>
+    `;
 }
-function stat(label, value) {
-    return `<article class="card"><p>${label}</p><div class="stat">${value}</div></article>`;
+
+// Create a gift card
+function giftCard(gift, buttonsHtml) {
+    return `
+        <article class="card">
+            <h3>${escapeHtml(gift.name)}</h3>
+            <p class="gift-category">${escapeHtml(gift.category || "Other")}</p>
+            <p>${escapeHtml(gift.description)}</p>
+            <div class="price">${formatMoney(gift.price)}</div>
+            <div class="actions">${buttonsHtml}</div>
+        </article>
+    `;
 }
-const page = document.body.dataset.page;
-document.body.dataset.theme = state.theme;
-document.querySelectorAll('nav a').forEach(a => {
-    if (a.getAttribute('href') === page + '.html')
-        a.setAttribute('aria-current', 'page');
-});
-$('.menu').addEventListener('click', () => {
-    let open = $('.navlinks').classList.toggle('open');
-    $('.menu').setAttribute('aria-expanded', open);
-});
-const icons = { Tech: '◉', Home: '⌂', Style: '✿', Experience: '✦' };
-function giftCard(g, actions) {
-    return `<article class="card">\
-<div class="giftart" aria-hidden="true">${icons[g.category] || '✳'}</div>\
-<span class="tag">${esc(g.category)} · ${g.reserved ? 'Reserved' : 'Available'}</span>\
-<h3>${esc(g.name)}</h3>\
-<p>${esc(g.description)}</p>\
-<div class="price">${money(g.price)}</div>\
-<div class="actions">${actions}</div>\
-</article>`;
+
+//Navigation and colour theme
+
+const currentPage = document.body.dataset.page;
+
+// Highlight the current navigation link
+const navigationLinks = document.querySelectorAll("nav a");
+const pageName = location.pathname.split("/").pop() || "index.html";
+
+for (const link of navigationLinks) {
+    if (link.getAttribute("href") === pageName) {
+        link.setAttribute("aria-current", "page");
+    }
 }
-if (page === 'dashboard')
-    $('#stats').innerHTML = stat('My wishlists', state.lists.length) + stat('Gift ideas', all().length)
-        + stat('Reserved gifts', all().filter(g => g.reserved).length);
-if (page === 'wishlists')
-    $('#lists').innerHTML = state.lists.map(l => `<article class="card">\
-<span class="symbol">♡</span>\
-<span class="tag">${esc(l.occasion)}</span>\
-<h3>${esc(l.name)}</h3>\
-<p>${esc(l.description)}</p>\
-<p>${l.gifts.length} gifts</p>\
-<a class="button" href="wishlist.html?id=${encodeURIComponent(l.id)}">Open list</a>\
-</article>`).join('');
-if (page === 'create')
-    $('#listform').addEventListener('submit', e => {
-        e.preventDefault();
-        const f = new FormData(e.target), l = {
-            id: id(),
-            name: f.get('name'),
-            occasion: f.get('occasion'),
-            description: f.get('description'),
-            gifts: []
+
+// Open and close the mobile navigation
+const menuButton = select(".menu");
+const navigation = select(".navlinks");
+
+if (menuButton && navigation) {
+    menuButton.addEventListener("click", function () {
+        const isOpen = navigation.classList.toggle("open");
+        menuButton.setAttribute("aria-expanded", String(isOpen));
+    });
+}
+
+// Dashboard statistics and welcome message
+if (currentPage === "dashboard") {
+    // Display the user's name
+    select("#welcome").textContent = "Welcome, " + state.name + "!";
+
+    const allGifts = getAllGifts();
+    let reservedCount = 0;
+
+    // Count reserved gifts
+    for (const gift of allGifts) {
+        if (gift.reserved) {
+            reservedCount++;
+        }
+    }
+
+    // Display dashboard statistics
+    select("#stats").innerHTML =
+        statCard("My wishlists", state.lists.length) +
+        statCard("Gift ideas", allGifts.length) +
+        statCard("Reserved gifts", reservedCount);
+}
+
+//Display all wishlists
+if (currentPage === "wishlists") {
+    let content = "";
+
+    for (const list of state.lists) {
+        content += `
+            <article class="card">
+                <span class="tag">${escapeHtml(list.occasion)}</span>
+                <h3>${escapeHtml(list.name)}</h3>
+                <p>${escapeHtml(list.description)}</p>
+                <p>${list.gifts.length} gifts</p>
+                <a class="button" href="wishlist.html?id=${encodeURIComponent(list.id)}">
+                    Open wishlist
+                </a>
+            </article>
+        `;
+    }
+
+    select("#lists").innerHTML = content;
+}
+
+//Create a new wishlist
+
+if (currentPage === "create") {
+    const listForm = select("#listform");
+
+    listForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+
+        const newList = {
+            id: makeId(),
+            name: listForm.elements.name.value,
+            occasion: listForm.elements.occasion.value,
+            description: listForm.elements.description.value,
+            gifts: [],
         };
-        state.lists.push(l);
-        save();
-        location.href = 'wishlist.html?id=' + l.id;
+
+        state.lists.push(newList);
+        saveState();
+
+        // Open the new wishlist
+        location.href = "wishlist.html?id=" + encodeURIComponent(newList.id);
     });
-if (page === 'wishlist') {
-    const list = state.lists.find(l => l.id === new URLSearchParams(location.search).get('id')) || state.lists[0];
-    let editing = null;
-    $('#listtitle').textContent = list.name;
-    $('#listdescription').textContent = list.description;
-    const form = $('#giftform');
-    function render() {
-        $('#ownedgifts').innerHTML = list.gifts.map(g => giftCard(g, `<button data-edit="${esc(g.id)}">Edit</button>\
-<button class="secondary" data-delete="${esc(g.id)}">Delete</button>`)).join('')
-            || '<p>No gifts yet. Add your first idea above.</p>';
+}
+
+//Manage an individual wishlist
+
+if (currentPage === "wishlist") {
+    const listId = new URLSearchParams(location.search).get("id");
+    const list = state.lists.find((item) => item.id === listId) || state.lists[0];
+    const giftForm = select("#giftform");
+    let editingGiftId = null;
+
+    select("#listtitle").textContent = list.name;
+    select("#listdescription").textContent = list.description;
+
+    // Display all gifts in the wishlist
+    function renderGifts() {
+        let content = "";
+
+        for (const gift of list.gifts) {
+            content += giftCard(
+                gift,
+                `
+                <button data-edit="${escapeHtml(gift.id)}">Edit</button>
+                <button class="secondary" data-delete="${escapeHtml(gift.id)}">Delete</button>
+            `,
+            );
+        }
+
+        if (content === "") {
+            content = "<p>No gifts yet. Add your first gift above.</p>";
+        }
+
+        select("#ownedgifts").innerHTML = content;
     }
-    function reset() {
-        editing = null;
-        form.reset();
-        $('#formtitle').textContent = 'Add a gift';
-        $('#cancel').hidden = true;
+
+    // Reset the gift form
+    function resetGiftForm() {
+        editingGiftId = null;
+        giftForm.reset();
+        select("#formtitle").textContent = "Add a gift";
+        select("#cancel").hidden = true;
     }
-    form.addEventListener('submit', e => {
-        e.preventDefault();
-        let f = new FormData(form), g = {
-            id: editing || id(),
-            name: f.get('name'),
-            description: f.get('description'),
-            price: Number(f.get('price')),
-            category: f.get('category'),
-            reserved: false
+
+    // Add or update a gift
+    giftForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+
+        const gift = {
+            id: editingGiftId || makeId(),
+            name: giftForm.elements.name.value,
+            description: giftForm.elements.description.value,
+            price: Number(giftForm.elements.price.value),
+            category: giftForm.elements.category.value,
+            reserved: false,
         };
-        if (editing) {
-            let i = list.gifts.findIndex(x => x.id === editing);
-            g.reserved = list.gifts[i].reserved;
-            list.gifts[i] = g;
+
+        if (editingGiftId) {
+            const index = list.gifts.findIndex((item) => item.id === editingGiftId);
+            gift.reserved = list.gifts[index].reserved;
+            list.gifts[index] = gift;
+        } else {
+            list.gifts.push(gift);
         }
-        else
-            list.gifts.push(g);
-        save();
-        reset();
-        render();
-        notify('Gift saved.');
+
+        saveState();
+        resetGiftForm();
+        renderGifts();
+        showNotice("Gift saved successfully.");
     });
-    $('#cancel').onclick = reset;
-    $('#ownedgifts').onclick = e => {
-        let b = e.target.closest('button');
-        if (!b)
+
+    select("#cancel").addEventListener("click", resetGiftForm);
+
+    // Edit or delete a gift
+    select("#ownedgifts").addEventListener("click", function (event) {
+        const button = event.target.closest("button");
+
+        if (!button) {
             return;
-        let g = list.gifts.find(x => x.id === (b.dataset.edit || b.dataset.delete));
-        if (!g)
+        }
+
+        const giftId = button.dataset.edit || button.dataset.delete;
+        const gift = list.gifts.find((item) => item.id === giftId);
+
+        if (!gift) {
             return;
-        if (b.dataset.edit) {
-            editing = g.id;
-            ['name', 'description', 'price', 'category'].forEach(k => form.elements[k].value = g[k]);
-            $('#formtitle').textContent = 'Edit gift';
-            $('#cancel').hidden = false;
-            form.scrollIntoView({ behavior: 'smooth' });
         }
-        else if (confirm('Delete this gift?')) {
-            list.gifts = list.gifts.filter(x => x.id !== g.id);
-            if (editing === g.id)
-                reset();
-            save();
-            render();
-            notify('Gift deleted.');
+
+        if (button.dataset.edit) {
+            editingGiftId = gift.id;
+            giftForm.elements.name.value = gift.name;
+            giftForm.elements.description.value = gift.description;
+            giftForm.elements.price.value = gift.price;
+            giftForm.elements.category.value = gift.category;
+
+            select("#formtitle").textContent = "Edit gift";
+            select("#cancel").hidden = false;
+
+            giftForm.scrollIntoView({ behavior: "smooth" });
+        } else if (button.dataset.delete) {
+            const modal = bootstrap.Modal.getOrCreateInstance(
+                select("#deleteGiftModal"),
+            );
+
+            select("#confirm-delete").onclick = function () {
+                list.gifts = list.gifts.filter((item) => item.id !== gift.id);
+
+                if (editingGiftId === gift.id) {
+                    resetGiftForm();
+                }
+
+                saveState();
+                renderGifts();
+
+                modal.hide();
+                showNotice("Gift deleted.");
+            };
+
+            modal.show();
         }
-    };
-    $('#share').onclick = async () => {
-        let url = new URL('discover.html', location.href);
-        url.searchParams.set('shared', JSON.stringify(list));
-        try {
-            await navigator.clipboard.writeText(url.href);
-            notify('Snapshot link copied.');
-        }
-        catch (e) {
-            prompt('Copy this snapshot link', url.href);
-        }
-    };
-    render();
-}
-if (page === 'discover') {
-    let source = all();
-    let raw = new URLSearchParams(location.search).get('shared');
-    if (raw) {
-        try {
-            let l = JSON.parse(raw);
-            if (!Array.isArray(l.gifts))
-                throw Error();
-            source = l.gifts.filter(g => typeof g.name === 'string' && typeof g.id === 'string' && Number.isFinite(g.price) && g.price >= 0).map(g => ({ ...g, id: 'shared-' + g.id }));
-            notify('Viewing a shared snapshot. Reservations remain local.');
-            let shared = state.lists.find(l => l.id === 'shared-demo');
-            if (!shared) {
-                shared = {
-                    id: 'shared-demo',
-                    name: 'Imported gift ideas',
-                    occasion: 'Other',
-                    description: 'Local snapshot',
-                    gifts: []
-                };
-                state.lists.push(shared);
-            }
-            source = source.map(g => {
-                let old = shared.gifts.find(x => x.id === g.id);
-                if (old)
-                    return old;
-                shared.gifts.push(g);
-                return g;
-            });
-            save();
-        }
-        catch (e) {
-            notify('Invalid shared link; showing local gifts.');
-        }
-    }
-    function render() {
-        let q = $('#search').value.toLowerCase(), cat = $('#category').value, max = $('#maxprice').value, st = $('#status').value;
-        let filtered = source.filter(g => g.name.toLowerCase().includes(q) && (cat === 'All' || g.category === cat)
-            && (max === '' || g.price <= Number(max))
-            && (st === 'All' || (st === 'Reserved') === g.reserved));
-        $('#resultcount').textContent = filtered.length + ' gifts found';
-        $('#discovergifts').innerHTML = filtered.map(g => giftCard(g, `<button data-reserve="${esc(g.id)}" ${g.reserved ? 'disabled' : ''}>${g.reserved ? 'Reserved' : 'Reserve gift'}</button>`)).join('')
-            || '<p>No gifts match these filters.</p>';
-    }
-    $('.filters').addEventListener('input', render);
-    $('#discovergifts').onclick = e => {
-        let b = e.target.closest('[data-reserve]');
-        if (!b || b.disabled)
-            return;
-        let g = source.find(x => x.id === b.dataset.reserve);
-        g.reserved = true;
-        save();
-        render();
-        notify('Gift reserved in this browser.');
-    };
-    render();
-}
-if (page === 'budget') {
-    const f = $('#budgetform');
-    f.elements.limit.value = state.limit;
-    function render() {
-        let gifts = all().filter(g => g.reserved), total = gifts.reduce((sum, g) => sum + g.price, 0), remaining = state.limit - total;
-        $('#budgetstats').innerHTML = stat('Spending limit', money(state.limit)) + stat('Reserved total', money(total))
-            + stat('Remaining', money(remaining));
-        $('#progress').value = state.limit ? Math.min(100, total / state.limit * 100) : total ? 100 : 0;
-        $('#budgetmessage').textContent = remaining < 0 ? 'Over budget by ' + money(-remaining) : 'You have ' + money(remaining) + ' left to spend.';
-        $('#reserved').innerHTML = gifts.map(g => `<div class="rowitem">\
-<span>${esc(g.name)} · ${money(g.price)}</span>\
-<button class="secondary" data-release="${esc(g.id)}">Release</button>\
-</div>`).join('')
-            || '<p>No reserved gifts yet. <a href="discover.html">Browse gifts</a>.</p>';
-    }
-    f.onsubmit = e => {
-        e.preventDefault();
-        state.limit = Number(f.elements.limit.value);
-        save();
-        render();
-    };
-    $('#reserved').onclick = e => {
-        let b = e.target.closest('[data-release]');
-        if (b) {
-            all().find(g => g.id === b.dataset.release).reserved = false;
-            save();
-            render();
-        }
-    };
-    render();
-}
-if ($('.auth'))
-    $('.auth').onsubmit = e => {
-        e.preventDefault();
-        if (e.target.elements.name) {
-            state.name = e.target.elements.name.value;
-            save();
-        }
-        location.href = 'dashboard.html';
-    };
-if (page === 'profile') {
-    let f = $('#profileform');
-    f.elements.name.value = state.name;
-    f.elements.theme.value = state.theme;
-    f.onsubmit = e => {
-        e.preventDefault();
-        state.name = f.elements.name.value;
-        state.theme = f.elements.theme.value;
-        document.body.dataset.theme = state.theme;
-        save();
-        notify('Preferences saved.');
-    };
-}
-if (page === 'contact')
-    $('#contactform').onsubmit = e => {
-        e.preventDefault();
-        notify('Form validated. No message was sent.');
-        e.target.reset();
-    };
-// Progressive enhancement: motion, device preview, and footer navigation.
-const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-document.querySelectorAll('.device-section').forEach(section => {
-    const stage = section.querySelector('.device-stage');
-    const captions = {
-        both: 'Responsive layouts, designed together.',
-        desktop: 'Desktop: a wider dashboard with side-by-side overview cards.',
-        mobile: 'Mobile: stacked content and compact controls for smaller screens.'
-    };
-    section.querySelectorAll('[data-device]').forEach(button => {
-        button.addEventListener('click', () => {
-            stage.dataset.view = button.dataset.device;
-            section.querySelectorAll('[data-device]').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
-            section.querySelector('#device-caption').textContent = captions[button.dataset.device];
-        });
     });
-});
-document.querySelector('.back-top')?.addEventListener('click', () => window.scrollTo({ top: 0, behavior: reducedMotion ? 'instant' : 'smooth' }));
-if (!reducedMotion && 'IntersectionObserver' in window) {
-    document.body.classList.add('reveal-ready');
-    const observer = new IntersectionObserver(entries => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add('visible');
-                observer.unobserve(entry.target);
-            }
-        });
-    }, { threshold: 0.08 });
-    document.querySelectorAll('.reveal').forEach(section => observer.observe(section));
+    renderGifts();
 }
-// Scroll progress drives the gift lid and keeps the animation reversible.
-const cinema = document.querySelector('.cinema');
-if (cinema) {
-    const unwrap = cinema.querySelector('.unwrap');
-    let manual = false, opened = false, queued = false;
-    function paintGift(progress) {
-        const p = Math.max(0, Math.min(1, progress));
-        cinema.style.setProperty('--open', p);
-        cinema.style.setProperty('--lift', `${-128 * p}px`);
-        cinema.style.setProperty('--rise', `${-78 * p}px`);
-        cinema.style.setProperty('--turn', `${-13 * p}deg`);
-        cinema.style.setProperty('--reveal', p);
-    }
-    function updateGift() {
-        queued = false;
-        if (manual || reducedMotion)
-            return;
-        const distance = Math.max(120, cinema.offsetHeight - cinema.querySelector('.cinema-sticky').offsetHeight);
-        paintGift(-cinema.getBoundingClientRect().top / distance);
-    }
-    unwrap.addEventListener('click', () => {
-        manual = true;
-        opened = !opened;
-        paintGift(opened ? 1 : 0);
-        unwrap.innerHTML = opened ? 'Close the gift <span>↘</span>' : 'Unwrap the surprise <span>↗</span>';
-        unwrap.setAttribute('aria-pressed', String(opened));
-    });
-    unwrap.setAttribute('aria-pressed', 'false');
-    if (!reducedMotion) {
-        window.addEventListener('scroll', () => {
-            if (!queued) {
-                queued = true;
-                requestAnimationFrame(updateGift);
+
+//Gift planner
+
+if (currentPage === "discover") {
+    let giftsToShow = getAllGifts();
+
+    // Search and filter gifts
+    function renderResults() {
+        const searchText = select("#search").value.toLowerCase();
+        const maxPrice = select("#maxprice").value;
+        const status = select("#status").value;
+
+        let matches = [];
+
+        for (const gift of giftsToShow) {
+            const matchesSearch = gift.name.toLowerCase().includes(searchText);
+            const matchesPrice = maxPrice === "" || gift.price <= Number(maxPrice);
+
+            let matchesStatus = false;
+
+            if (status === "All") {
+                matchesStatus = true;
+            } else if (status === "Available" && !gift.reserved) {
+                matchesStatus = true;
+            } else if (status === "Reserved" && gift.reserved) {
+                matchesStatus = true;
             }
-        }, { passive: true });
-        window.addEventListener('resize', updateGift);
-        updateGift();
-    }
-    else {
-        paintGift(1);
-        opened = true;
-        unwrap.setAttribute('aria-pressed', 'true');
-        unwrap.innerHTML = 'Close the gift <span>↘</span>';
-    }
-}
-// Occasion planning: sorted dates and persistent browser state.
-if (page === 'calendar') {
-    state.events ||= [
-        {
-            id: 'sample-event',
-            name: 'Christmas Day',
-            date: '2026-12-25',
-            notes: 'Plan gifts before the holidays.'
+
+            if (matchesSearch && matchesPrice && matchesStatus) {
+                matches.push(gift);
+            }
         }
-    ];
-    const form = $('#eventform');
+
+        select("#resultcount").textContent = matches.length + " gifts found";
+
+        let content = "";
+
+        for (const gift of matches) {
+            let buttonHtml;
+
+            if (gift.reserved) {
+                buttonHtml = "<button disabled>Reserved</button>";
+            } else {
+                buttonHtml = `
+                    <button data-reserve="${escapeHtml(gift.id)}">
+                        Reserve gift
+                    </button>
+                `;
+            }
+
+            content += giftCard(gift, buttonHtml);
+        }
+
+        if (matches.length === 0) {
+            content = "<p>No gifts match your search.</p>";
+        }
+
+        select("#discovergifts").innerHTML = content;
+    }
+
+    // Update results when filters change
+    select(".gift-filters").addEventListener("input", renderResults);
+
+    // Reserve a selected gift
+    select("#discovergifts").addEventListener("click", function (event) {
+        const button = event.target.closest("[data-reserve]");
+
+        if (!button || button.disabled) {
+            return;
+        }
+
+        const gift = giftsToShow.find((item) => item.id === button.dataset.reserve);
+
+        if (gift) {
+            gift.reserved = true;
+            saveState();
+            renderResults();
+            showNotice("Gift reserved successfully.");
+        }
+    });
+
+    renderResults();
+}
+
+//Budget planner
+
+if (currentPage === "budget") {
+    const budgetForm = select("#budgetform");
+
+    budgetForm.elements.limit.value = state.limit;
+
+    // Calculate and display the budget
+    function renderBudget() {
+        const allGifts = getAllGifts();
+
+        let reservedGifts = [];
+        let totalSpent = 0;
+
+        for (const gift of allGifts) {
+            if (gift.reserved) {
+                reservedGifts.push(gift);
+                totalSpent += gift.price;
+            }
+        }
+
+        const remaining = state.limit - totalSpent;
+
+        select("#budgetstats").innerHTML =
+            statCard("Spending limit", formatMoney(state.limit)) +
+            statCard("Reserved total", formatMoney(totalSpent)) +
+            statCard("Remaining budget", formatMoney(remaining));
+
+        // Update the progress bar
+        let percentage = 0;
+
+        if (state.limit > 0) {
+            percentage = (totalSpent / state.limit) * 100;
+        } else if (totalSpent > 0) {
+            percentage = 100;
+        }
+
+        if (percentage > 100) {
+            percentage = 100;
+        }
+
+        select("#progress").value = percentage;
+
+        // Display budget feedback
+        if (remaining < 0) {
+            select("#budgetmessage").textContent =
+                "You are over budget by " + formatMoney(-remaining);
+        } else {
+            select("#budgetmessage").textContent =
+                "You have " + formatMoney(remaining) + " left to spend.";
+        }
+
+        // Display reserved gifts
+        let content = "";
+
+        for (const gift of reservedGifts) {
+            content += `
+                <div class="rowitem">
+                    <span>${escapeHtml(gift.name)} · ${formatMoney(gift.price)}</span>
+                    <button class="secondary" data-release="${escapeHtml(gift.id)}">
+                        Release
+                    </button>
+                </div>
+            `;
+        }
+
+        if (reservedGifts.length === 0) {
+            content =
+                '<p>No reserved gifts yet. <a href="planner.html">Browse gifts</a>.</p>';
+        }
+
+        select("#reserved").innerHTML = content;
+    }
+
+    // Update the spending limit
+    budgetForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+
+        state.limit = Number(budgetForm.elements.limit.value);
+
+        saveState();
+        renderBudget();
+        showNotice("Budget updated.");
+    });
+
+    // Cancel a gift reservation
+    select("#reserved").addEventListener("click", function (event) {
+        const button = event.target.closest("[data-release]");
+
+        if (!button) {
+            return;
+        }
+
+        const gift = getAllGifts().find(
+            (item) => item.id === button.dataset.release,
+        );
+
+        if (gift) {
+            gift.reserved = false;
+
+            saveState();
+            renderBudget();
+            showNotice("Gift reservation cancelled.");
+        }
+    });
+
+    renderBudget();
+}
+
+//Login and signup
+
+const authForm = select(".auth");
+
+if (authForm) {
+    authForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+
+        // Save the display name from the signup form
+        if (authForm.elements.name) {
+            state.name = authForm.elements.name.value;
+            saveState();
+        }
+
+        // Open the dashboard
+        location.href = "dashboard.html";
+    });
+}
+// Profile settings
+if (currentPage === "profile") {
+    const profileForm = select("#profileform");
+
+    // Display the saved name
+    profileForm.elements.name.value = state.name;
+
+    // Save the updated name
+    profileForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+
+        state.name = profileForm.elements.name.value;
+        saveState();
+        showNotice("Your profile has been updated.");
+    });
+}
+
+//Contact form
+if (currentPage === "contact") {
+    const contactForm = select("#contactform");
+
+    contactForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+        showNotice("Thank you for testing our contact form.");
+        contactForm.reset();
+    });
+}
+//Occasion calendar
+
+if (currentPage === "calendar") {
+    const eventForm = select("#eventform");
+
+    // Add an example occasion
+    if (!state.events) {
+        state.events = [
+            {
+                id: "sample-event",
+                name: "Christmas Day",
+                date: "2026-12-25",
+                notes: "Plan gifts before Christmas.",
+            },
+        ];
+    }
+
+    // Display saved occasions
     function renderEvents() {
-        $('#events').innerHTML = state.events.slice().sort((a, b) => a.date.localeCompare(b.date)).map(e => `<article class="event-row">\
-<div class="date-tile">${esc(e.date.slice(8))}<small>${esc(new Date(e.date + 'T12:00:00').toLocaleString('en-IE', { month: 'short', year: 'numeric' }))}</small>\
-</div>\
-<div>\
-<h3>${esc(e.name)}</h3>\
-<p>${esc(e.notes)}</p>\
-</div>\
-<button class="secondary" data-remove-event="${esc(e.id)}">Remove</button>\
-</article>`).join('')
-            || '<p>No occasions yet. Add one above.</p>';
-    }
-    form.onsubmit = e => {
-        e.preventDefault();
-        const f = new FormData(form);
-        state.events.push({ id: id(),
-            name: f.get('name'),
-            date: f.get('date'),
-            notes: f.get('notes') });
-        save();
-        form.reset();
-        renderEvents();
-        notify('Occasion added.');
-    };
-    $('#events').onclick = e => {
-        const b = e.target.closest('[data-remove-event]');
-        if (b) {
-            state.events = state.events.filter(x => x.id !== b.dataset.removeEvent);
-            save();
-            renderEvents();
-            notify('Occasion removed.');
+        const sortedEvents = state.events.slice().sort(function (a, b) {
+            return a.date.localeCompare(b.date);
+        });
+
+        let content = "";
+
+        for (const occasion of sortedEvents) {
+            const date = new Date(occasion.date + "T12:00:00");
+            const day = date.getDate();
+
+            const month = date.toLocaleString("en-IE", {
+                month: "short",
+                year: "numeric",
+            });
+
+            content += `
+                <article class="event-row">
+                    <div class="date-tile">
+                        ${day}
+                        <small>${month}</small>
+                    </div>
+                    <div>
+                        <h3>${escapeHtml(occasion.name)}</h3>
+                        <p>${escapeHtml(occasion.notes)}</p>
+                    </div>
+                    <button class="secondary" data-remove-event="${escapeHtml(occasion.id)}">
+                        Remove
+                    </button>
+                </article>
+            `;
         }
-    };
+
+        if (sortedEvents.length === 0) {
+            content = "<p>No occasions yet. Add your first occasion above.</p>";
+        }
+
+        select("#events").innerHTML = content;
+    }
+
+    // Add a new occasion
+    eventForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+
+        const newEvent = {
+            id: makeId(),
+            name: eventForm.elements.name.value,
+            date: eventForm.elements.date.value,
+            notes: eventForm.elements.notes.value,
+        };
+
+        state.events.push(newEvent);
+
+        saveState();
+        eventForm.reset();
+        renderEvents();
+        showNotice("Occasion added.");
+    });
+
+    // Remove an occasion
+    select("#events").addEventListener("click", function (event) {
+        const button = event.target.closest("[data-remove-event]");
+
+        if (!button) {
+            return;
+        }
+
+        const eventId = button.dataset.removeEvent;
+
+        state.events = state.events.filter(function (occasion) {
+            return occasion.id !== eventId;
+        });
+
+        saveState();
+        renderEvents();
+        showNotice("Occasion removed.");
+    });
+
     renderEvents();
 }
-if (page === 'guide') {
-    $('#faqsearch').oninput = e => {
-        const q = e.target.value.toLowerCase();
-        let count = 0;
-        document.querySelectorAll('#faqs details').forEach(d => {
-            d.hidden = !d.textContent.toLowerCase().includes(q);
-            if (!d.hidden)
-                count++;
+//Help centre search
+
+if (currentPage === "guide") {
+    const helpSearch = select("#help-search");
+    const questions = document.querySelectorAll("#help-questions details");
+
+    function searchQuestions() {
+        const searchText = helpSearch.value.toLowerCase();
+        let matchCount = 0;
+
+        for (const question of questions) {
+            const questionText = question.textContent.toLowerCase();
+
+            if (questionText.includes(searchText)) {
+                question.hidden = false;
+                matchCount++;
+            } else {
+                question.hidden = true;
+            }
+        }
+
+        select("#help-count").textContent = matchCount + " matching answers";
+    }
+
+    helpSearch.addEventListener("input", searchQuestions);
+}
+
+//Scroll animations
+
+const prefersReducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)",
+).matches;
+
+function revealSections() {
+    const sections = document.querySelectorAll(".reveal");
+
+    for (const section of sections) {
+        const position = section.getBoundingClientRect().top;
+
+        if (position < window.innerHeight) {
+            section.classList.add("visible");
+        }
+    }
+}
+
+if (!prefersReducedMotion) {
+    document.body.classList.add("reveal-ready");
+
+    window.addEventListener("scroll", revealSections);
+    window.addEventListener("resize", revealSections);
+
+    revealSections();
+}
+
+// Homepage gift animation
+const hero = document.querySelector(".hero");
+const heroContainer = document.querySelector(".hero-container");
+
+if (hero && heroContainer) {
+    const lid = document.querySelector(".gift-lid");
+    const surprise = document.querySelector(".gift-surprise");
+
+    function openGift() {
+        const distance = hero.offsetHeight - heroContainer.offsetHeight;
+        let progress = -hero.getBoundingClientRect().top / Math.max(distance, 1);
+
+        if (progress < 0) {
+            progress = 0;
+        }
+        if (progress > 1) {
+            progress = 1;
+        }
+        // Move the gift lid upwards
+        lid.style.transform =
+            "translate(-50%, " +
+            -128 * progress +
+            "px) rotate(" +
+            (-7 - 13 * progress) +
+            "deg)";
+
+        // Reveal the surprise inside
+        surprise.style.transform =
+            "translate(-50%, " + -78 * progress + "px) rotate(7deg)";
+
+        surprise.style.opacity = progress;
+    }
+
+    if (prefersReducedMotion) {
+        lid.style.transform = "translate(-50%, -128px) rotate(-20deg)";
+        surprise.style.transform = "translate(-50%, -78px) rotate(7deg)";
+        surprise.style.opacity = 1;
+    } else {
+        window.addEventListener("scroll", openGift);
+        window.addEventListener("resize", openGift);
+        openGift();
+    }
+}
+
+//Interactive birthday wishlist
+const birthdaySection = select(".birthday-section");
+
+if (birthdaySection) {
+    const giftButtons = document.querySelectorAll(".birthday-section .gift-item");
+    const budgetInput = select("#birthday-budget");
+    const leftToSpend = select("#birthday-left");
+    const feedback = select("#birthday-feedback");
+    const resetButton = select("#birthday-reset");
+
+    // Calculate the remaining budget
+    function updateBirthday() {
+        let total = 0;
+        let selectedCount = 0;
+
+        for (const button of giftButtons) {
+            if (button.getAttribute("aria-pressed") === "true") {
+                total += Number(button.dataset.price);
+                selectedCount++;
+            }
+        }
+
+        const budget = Math.max(0, Number(budgetInput.value) || 0);
+        const remaining = budget - total;
+
+        leftToSpend.textContent = formatMoney(remaining);
+
+        if (remaining < 0) {
+            leftToSpend.classList.add("over-budget");
+            feedback.textContent = "You are over budget. Try removing a gift.";
+        } else {
+            leftToSpend.classList.remove("over-budget");
+
+            if (selectedCount === 1) {
+                feedback.textContent = "1 gift selected.";
+            } else if (selectedCount > 1) {
+                feedback.textContent = selectedCount + " gifts selected.";
+            } else {
+                feedback.textContent = "Select a gift to get started.";
+            }
+        }
+    }
+
+    // Select or deselect a gift
+    for (const button of giftButtons) {
+        button.addEventListener("click", function () {
+            const selected = button.getAttribute("aria-pressed") === "true";
+
+            if (selected) {
+                button.setAttribute("aria-pressed", "false");
+                button.querySelector(".gift-check").textContent = "+";
+            } else {
+                button.setAttribute("aria-pressed", "true");
+                button.querySelector(".gift-check").textContent = "✓";
+            }
+
+            updateBirthday();
         });
-        $('#faqcount').textContent = count + ' matching answers';
-    };
+    }
+
+    // Update the calculation when the budget changes
+    budgetInput.addEventListener("input", updateBirthday);
+
+    // Reset all selected gifts and the budget
+    resetButton.addEventListener("click", function () {
+        for (const button of giftButtons) {
+            button.setAttribute("aria-pressed", "false");
+            button.querySelector(".gift-check").textContent = "+";
+        }
+
+        budgetInput.value = 50;
+        updateBirthday();
+    });
+
+    updateBirthday();
+}
+
+// Privacy banner
+const privacyBanner = document.querySelector("#privacy-banner");
+
+if (privacyBanner) {
+    privacyBanner.hidden = false;
+
+    document
+        .querySelector("#accept-privacy")
+        .addEventListener("click", function () {
+            localStorage.setItem("wishmake-privacy", "accepted");
+            privacyBanner.hidden = true;
+        });
+
+    document
+        .querySelector("#reject-privacy")
+        .addEventListener("click", function () {
+            localStorage.setItem("wishmake-privacy", "rejected");
+            privacyBanner.hidden = true;
+        });
 }
